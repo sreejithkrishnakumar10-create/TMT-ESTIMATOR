@@ -1,0 +1,6 @@
+{
+  "appId": "com.tmt.estimate",
+  "appName": "TMT Estimate",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
