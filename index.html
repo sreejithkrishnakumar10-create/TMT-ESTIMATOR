@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Steel TMT Rebar Estimate Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --whatsapp: #128c7e;
+      --whatsapp-dark: #075e54;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 12px;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Startup Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .mode-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mode-choice-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 18px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-choice-btn:hover,
+    .mode-choice-btn:active {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .mode-choice-btn .icon {
+      font-size: 1.6rem;
+    }
+
+    .mode-choice-btn .title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .mode-choice-btn .sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Main App Card */
+    .app-card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-header-left h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .app-header-left p {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .header-reset-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-reset-btn:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .section-block {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-block:last-child {
+      border-bottom: none;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Segmented Toggles */
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .toggles-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .segmented {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Inputs List */
+    .input-headers {
+      display: grid;
+      gap: 8px;
+      padding: 0 4px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-headers.mt-mode {
+      grid-template-columns: 62px 1fr 1fr;
+    }
+
+    .input-headers.nos-mode {
+      grid-template-columns: 58px 1.25fr 1fr;
+    }
+
+    .section-row {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 4px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .section-row.mt-mode {
+      grid-template-columns: 62px 1fr 1fr;
+    }
+
+    .section-row.nos-mode {
+      grid-template-columns: 58px 1.25fr 1fr;
+    }
+
+    .size-badge {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .size-badge .mt-hint {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .qty-group {
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .input-field {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+    }
+
+    .unit-select {
+      padding: 8px 4px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wire-box {
+      margin-top: 10px;
+      padding: 10px 8px;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .wire-box .section-row {
+      border-top: none;
+      padding: 0;
+      grid-template-columns: 62px 1.25fr 1fr;
+    }
+
+    /* Collapsible Reference Table */
+    .ref-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .ref-panel {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .ref-panel.open {
+      display: block;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .ref-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .ref-input {
+      width: 72px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    .ref-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .small-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Preview Area */
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sort-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .sort-toggle button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sort-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Excel-style Estimate Card */
+    .estimate-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .estimate-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      color: #000000;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: clamp(11.5px, 3.1vw, 16px);
+      table-layout: auto;
+    }
+
+    .estimate-table th,
+    .estimate-table td {
+      border: 1.5px solid #000000;
+      padding: clamp(5px, 1.4vw, 9px) clamp(4px, 1.4vw, 10px);
+      text-align: center;
+      vertical-align: middle;
+      color: #000000;
+    }
+
+    .estimate-table th {
+      font-weight: 700;
+      line-height: 1.2;
+      background: #ffffff;
+    }
+
+    .estimate-table .nowrap {
+      white-space: nowrap;
+    }
+
+    .estimate-table .num {
+      white-space: nowrap;
+    }
+
+    .estimate-table .bold-row td {
+      font-weight: 700;
+    }
+
+    .estimate-table .total-row td {
+      font-weight: 700;
+      font-size: clamp(12.5px, 3.4vw, 17.5px);
+    }
+
+    /* Export Clone Styling (fixed crisp width for PNG) */
+    .export-stage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 560px;
+      background: #ffffff;
+      padding: 18px;
+      z-index: -1;
+    }
+
+    .export-stage .estimate-table {
+      font-size: 18px;
+    }
+
+    .export-stage .estimate-table th,
+    .export-stage .estimate-table td {
+      border: 2px solid #000000;
+      padding: 10px 12px;
+    }
+
+    .export-stage .estimate-table .total-row td {
+      font-size: 20px;
+    }
+
+    /* Action Buttons */
+    .whatsapp-btn {
+      width: 100%;
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(18, 140, 126, 0.28);
+      transition: background 0.15s;
+    }
+
+    .whatsapp-btn:active {
+      background: var(--whatsapp-dark);
+    }
+
+    .whatsapp-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sec-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .sec-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sec-btn.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 2000;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Initial Mode Selection Modal -->
+  <div id="startupModal" class="modal-overlay">
+    <div class="modal-card">
+      <h2>Select Requirement Mode</h2>
+      <p>How would you like to enter the steel rebar quantities?</p>
+      <div class="mode-choice-grid">
+        <button class="mode-choice-btn" onclick="selectInitialMode('MT')">
+          <span class="icon">⚖️</span>
+          <span class="title">Metric Tons</span>
+          <span class="sub">Enter directly in MT</span>
+        </button>
+        <button class="mode-choice-btn" onclick="selectInitialMode('NOS')">
+          <span class="icon">📦</span>
+          <span class="title">Nos / Bundles</span>
+          <span class="sub">Auto-converts to MT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="app-card">
+      <!-- Header -->
+      <div class="app-header">
+        <div class="app-header-left">
+          <h1>TMT Estimate Calculator</h1>
+          <p>Quick Steel Quote & WhatsApp Share</p>
+        </div>
+        <button class="header-reset-btn" onclick="resetInputs()">Reset</button>
+      </div>
+
+      <!-- Mode & GST Toggles -->
+      <div class="section-block">
+        <div class="toggles-grid">
+          <div>
+            <span class="control-label">Requirement Mode</span>
+            <div class="segmented">
+              <button id="btnModeMT" class="active" onclick="setReqMode('MT')">Metric Tons (MT)</button>
+              <button id="btnModeNOS" onclick="setReqMode('NOS')">Nos / Bundles</button>
+            </div>
+          </div>
+          <div>
+            <span class="control-label">Rate Type (18% GST)</span>
+            <div class="segmented">
+              <button id="btnGstPost" class="active" onclick="setGstMode('POST')">Incl. GST (Post)</button>
+              <button id="btnGstPre" onclick="setGstMode('PRE')">Excl. GST (Pre)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections & MS Wire Inputs -->
+      <div class="section-block">
+        <span class="control-label">Enter Sections (Zero qty hidden automatically)</span>
+        <div id="inputHeaders" class="input-headers mt-mode">
+          <span>Section</span>
+          <span id="qtyColHeader">Qty (MT)</span>
+          <span id="rateColHeader">Post-GST Rate</span>
+        </div>
+
+        <div id="sectionsContainer"></div>
+
+        <!-- MS Wire Box -->
+        <div class="wire-box">
+          <div class="section-row">
+            <div class="size-badge">
+              <span>MS Wire</span>
+              <span id="wireMtHint" class="mt-hint"></span>
+            </div>
+            <div class="qty-group">
+              <input
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                id="wireQty"
+                class="input-field"
+                placeholder="Qty"
+                oninput="updateEstimate()"
+              />
+              <select id="wireUnit" class="unit-select" onchange="updateEstimate()">
+                <option value="Kg">Kg</option>
+                <option value="MT">MT</option>
+              </select>
+            </div>
+            <input
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              id="wireRate"
+              class="input-field"
+              placeholder="Rate / MT"
+              oninput="updateEstimate()"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Reference Weights & Bundles -->
+      <div class="section-block">
+        <button class="ref-toggle-btn" onclick="toggleRefPanel()">
+          <span>⚙️ Reference Weights & Bundles (Editable)</span>
+          <span id="refArrow">▼</span>
+        </button>
+        <div id="refPanel" class="ref-panel">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Bars / Bndl</th>
+                <th>Weight / Pc (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="refTableBody"></tbody>
+          </table>
+          <div class="ref-actions">
+            <button class="small-link-btn" onclick="resetRefDefaults()">Restore Default Values</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estimate Preview & Actions -->
+      <div class="section-block">
+        <div class="preview-top">
+          <span class="control-label" style="margin-bottom:0;">Estimate Preview</span>
+          <div class="sort-toggle">
+            <button id="btnSortDesc" class="active" onclick="setSortOrder('DESC')">32mm → 8mm</button>
+            <button id="btnSortAsc" onclick="setSortOrder('ASC')">8mm → 32mm</button>
+          </div>
+        </div>
+
+        <div id="estimateFrame" class="estimate-frame">
+          <div class="empty-state">Enter quantity and rate above to generate your estimate.</div>
+        </div>
+
+        <button id="btnShareWa" class="whatsapp-btn" onclick="shareToWhatsApp()" disabled>
+          <span>📲</span>
+          <span>Share to WhatsApp (Image)</span>
+        </button>
+
+        <div class="secondary-actions">
+          <button id="btnDownload" class="sec-btn" onclick="downloadImage()" disabled>⬇️ Download</button>
+          <button id="btnCopy" class="sec-btn" onclick="copyImage()" disabled>📋 Copy Img</button>
+          <button class="sec-btn danger" onclick="resetInputs()">↻ Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Off-screen High-DPI Export Container -->
+  <div id="exportStage" class="export-stage"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_REFS = [
+      { size: 8,  label: "8mm",  barsPerBndl: 12, weightPerPc: 4.67 },
+      { size: 10, label: "10mm", barsPerBndl: 8,  weightPerPc: 7.40 },
+      { size: 12, label: "12mm", barsPerBndl: 6,  weightPerPc: 10.50 },
+      { size: 16, label: "16mm", barsPerBndl: 3,  weightPerPc: 18.73 },
+      { size: 20, label: "20mm", barsPerBndl: 2,  weightPerPc: 29.50 },
+      { size: 25, label: "25mm", barsPerBndl: 1,  weightPerPc: 46.00 },
+      { size: 32, label: "32mm", barsPerBndl: 1,  weightPerPc: 75.00 }
+    ];
+
+    const STORAGE_KEY = "tmt_calc_refs_v1";
+
+    let refs = loadRefs();
+    let reqMode = "MT";      // "MT" | "NOS"
+    let gstMode = "POST";    // "POST" | "PRE"
+    let sortOrder = "DESC";  // "DESC" (32->8) | "ASC" (8->32)
+
+    const inputsState = {};
+    DEFAULT_REFS.forEach(r => {
+      inputsState[r.size] = { qty: "", unit: "Nos", rate: "" };
+    });
+
+    function loadRefs() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === DEFAULT_REFS.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_REFS));
+    }
+
+    function saveRefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(refs));
+      } catch (e) {}
+    }
+
+    function selectInitialMode(mode) {
+      setReqMode(mode);
+      document.getElementById("startupModal").classList.add("hidden");
+    }
+
+    function setReqMode(mode) {
+      reqMode = mode;
+      document.getElementById("btnModeMT").classList.toggle("active", mode === "MT");
+      document.getElementById("btnModeNOS").classList.toggle("active", mode === "NOS");
+
+      const headerEl = document.getElementById("inputHeaders");
+      headerEl.className = "input-headers " + (mode === "MT" ? "mt-mode" : "nos-mode");
+      document.getElementById("qtyColHeader").textContent = mode === "MT" ? "Qty (MT)" : "Qty & Unit";
+
+      renderSectionInputs();
+      updateEstimate();
+    }
+
+    function setGstMode(mode) {
+      gstMode = mode;
+      document.getElementById("btnGstPost").classList.toggle("active", mode === "POST");
+      document.getElementById("btnGstPre").classList.toggle("active", mode === "PRE");
+      document.getElementById("rateColHeader").textContent = mode === "POST" ? "Post-GST Rate" : "Pre-GST Rate";
+      updateEstimate();
+    }
+
+    function setSortOrder(order) {
+      sortOrder = order;
+      document.getElementById("btnSortDesc").classList.toggle("active", order === "DESC");
+      document.getElementById("btnSortAsc").classList.toggle("active", order === "ASC");
+      updateEstimate();
+    }
+
+    function renderSectionInputs() {
+      const container = document.getElementById("sectionsContainer");
+      container.innerHTML = "";
+
+      refs.forEach(item => {
+        const st = inputsState[item.size];
+        const row = document.createElement("div");
+        row.className = "section-row " + (reqMode === "MT" ? "mt-mode" : "nos-mode");
+
+        const qtyControl = reqMode === "MT"
+          ? `<input type="number" inputmode="decimal" step="any" min="0" class="input-field"
+               placeholder="0.00" value="${st.qty}"
+               oninput="onSectionChange(${item.size}, 'qty', this.value)" />`
+          : `<div class="qty-group">
+               <input type="number" inputmode="decimal" step="any" min="0" class="input-field"
+                 placeholder="Qty" value="${st.qty}"
+                 oninput="onSectionChange(${item.size}, 'qty', this.value)" />
+               <select class="unit-select" onchange="onSectionChange(${item.size}, 'unit', this.value)">
+                 <option value="Nos" ${st.unit === "Nos" ? "selected" : ""}>Nos</option>
+                 <option value="Bndls" ${st.unit === "Bndls" ? "selected" : ""}>Bndls</option>
+               </select>
+             </div>`;
+
+        row.innerHTML = `
+          <div class="size-badge">
+            <span>${item.label}</span>
+            <span id="hint_${item.size}" class="mt-hint"></span>
+          </div>
+          ${qtyControl}
+          <input type="number" inputmode="decimal" step="any" min="0" class="input-field"
+            placeholder="Rate / MT" value="${st.rate}"
+            oninput="onSectionChange(${item.size}, 'rate', this.value)" />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function onSectionChange(size, field, value) {
+      inputsState[size][field] = value;
+      updateEstimate();
+    }
+
+    function renderRefTable() {
+      const tbody = document.getElementById("refTableBody");
+      tbody.innerHTML = "";
+      refs.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.label.toUpperCase()}</strong></td>
+          <td>
+            <input type="number" inputmode="numeric" min="1" step="1" class="ref-input"
+              value="${item.barsPerBndl}"
+              oninput="updateRefValue(${idx}, 'barsPerBndl', this.value)" />
+          </td>
+          <td>
+            <input type="number" inputmode="decimal" min="0.01" step="any" class="ref-input"
+              value="${item.weightPerPc}"
+              oninput="updateRefValue(${idx}, 'weightPerPc', this.value)" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateRefValue(idx, field, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num > 0) {
+        refs[idx][field] = num;
+        saveRefs();
+        updateEstimate();
+      }
+    }
+
+    function resetRefDefaults() {
+      refs = JSON.parse(JSON.stringify(DEFAULT_REFS));
+      saveRefs();
+      renderRefTable();
+      updateEstimate();
+      showToast("Default weights & bundles restored");
+    }
+
+    function toggleRefPanel() {
+      const panel = document.getElementById("refPanel");
+      const arrow = document.getElementById("refArrow");
+      const isOpen = panel.classList.toggle("open");
+      arrow.textContent = isOpen ? "▲" : "▼";
+    }
+
+    function formatIN(num, decimals = 0) {
+      return Number(num).toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatMT(mt, allowThreeDecimals = false) {
+      if (allowThreeDecimals && Math.abs(mt * 100 - Math.round(mt * 100)) > 1e-6) {
+        return mt.toFixed(3);
+      }
+      return mt.toFixed(2);
+    }
+
+    function buildEstimateRows() {
+      const orderedRefs = [...refs].sort((a, b) =>
+        sortOrder === "DESC" ? b.size - a.size : a.size - b.size
+      );
+
+      const rows = [];
+
+      orderedRefs.forEach(item => {
+        const st = inputsState[item.size];
+        const qtyVal = parseFloat(st.qty) || 0;
+        const rateVal = parseFloat(st.rate) || 0;
+        const hintEl = document.getElementById(`hint_${item.size}`);
+
+        if (qtyVal <= 0) {
+          if (hintEl) hintEl.textContent = "";
+          return;
+        }
+
+        let mt = 0;
+        let reqText = "";
+
+        if (reqMode === "MT") {
+          mt = Math.round(qtyVal * 100) / 100;
+          if (hintEl) hintEl.textContent = "";
+        } else {
+          const totalBars = st.unit === "Bndls" ? qtyVal * item.barsPerBndl : qtyVal;
+          const rawMt = (totalBars * item.weightPerPc) / 1000;
+          mt = Math.round(rawMt * 100) / 100;
+          reqText = `${qtyVal} ${st.unit}`;
+          if (hintEl) hintEl.textContent = `${mt.toFixed(2)} MT`;
+        }
+
+        rows.push({
+          section: item.label,
+          rate: rateVal,
+          reqText,
+          mt,
+          mtDisplay: formatMT(mt, false),
+          value: mt * rateVal
+        });
+      });
+
+      // MS Wire row
+      const wireQty = parseFloat(document.getElementById("wireQty").value) || 0;
+      const wireUnit = document.getElementById("wireUnit").value;
+      const wireRate = parseFloat(document.getElementById("wireRate").value) || 0;
+      const wireHintEl = document.getElementById("wireMtHint");
+
+      if (wireQty > 0) {
+        const rawMt = wireUnit === "Kg" ? wireQty / 1000 : wireQty;
+        const mt = Math.round(rawMt * 1000) / 1000;
+        const mtDisplay = formatMT(mt, wireUnit === "Kg");
+        const calcMt = parseFloat(mtDisplay);
+        if (wireHintEl) {
+          wireHintEl.textContent = wireUnit === "Kg" ? `${mtDisplay} MT` : "";
+        }
+        rows.push({
+          section: "MS Wire",
+          rate: wireRate,
+          reqText: `${wireQty} ${wireUnit}`,
+          mt: calcMt,
+          mtDisplay,
+          value: calcMt * wireRate
+        });
+      } else if (wireHintEl) {
+        wireHintEl.textContent = "";
+      }
+
+      return rows;
+    }
+
+    function generateTableHTML(rows) {
+      const showReqCol = reqMode === "NOS";
+      const valDecimals = reqMode === "NOS" ? 2 : 0;
+
+      const rateHeader = gstMode === "POST"
+        ? `<span class="nowrap">Post-GST</span><br>Rate`
+        : `<span class="nowrap">Pre-GST</span><br>Rate`;
+
+      let totalMt = 0;
+      let subTotal = 0;
+
+      const bodyRowsHTML = rows.map(r => {
+        totalMt += r.mt;
+        const rowVal = valDecimals === 0 ? Math.round(r.value) : r.value;
+        subTotal += rowVal;
+
+        return `
+          <tr>
+            <td class="nowrap">${r.section}</td>
+            <td class="num">${formatIN(r.rate, 0)}</td>
+            ${showReqCol ? `<td class="nowrap">${r.reqText}</td>` : ""}
+            <td class="num">${r.mtDisplay}</td>
+            <td class="num">${formatIN(rowVal, valDecimals)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalMtDisplay = formatMT(Math.round(totalMt * 1000) / 1000, true);
+      const labelColSpan = showReqCol ? 3 : 2;
+      const fullColSpan = showReqCol ? 4 : 3;
+
+      let footerHTML = "";
+      if (gstMode === "POST") {
+        footerHTML = `
+          <tr class="total-row">
+            <td colspan="${labelColSpan}">Total</td>
+            <td class="num">${totalMtDisplay}</td>
+            <td class="num">${formatIN(subTotal, valDecimals)}</td>
+          </tr>
+        `;
+      } else {
+        const gstAmount = valDecimals === 0 ? Math.round(subTotal * 0.18) : subTotal * 0.18;
+        const grandTotal = subTotal + gstAmount;
+        footerHTML = `
+          <tr class="bold-row">
+            <td colspan="${labelColSpan}">Sub Total</td>
+            <td class="num">${totalMtDisplay}</td>
+            <td class="num">${formatIN(subTotal, valDecimals)}</td>
+          </tr>
+          <tr>
+            <td colspan="${fullColSpan}">GST (18%)</td>
+            <td class="num">${formatIN(gstAmount, valDecimals)}</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="${fullColSpan}">Total</td>
+            <td class="num">${formatIN(grandTotal, valDecimals)}</td>
+          </tr>
+        `;
+      }
+
+      return `
+        <table class="estimate-table">
+          <thead>
+            <tr>
+              <th>Sections</th>
+              <th>${rateHeader}</th>
+              ${showReqCol ? `<th>Requirement</th>` : ""}
+              <th>Quantity<br>(MT)</th>
+              <th><span class="nowrap">Value (Rs)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRowsHTML}
+            ${footerHTML}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateEstimate() {
+      const rows = buildEstimateRows();
+      const frame = document.getElementById("estimateFrame");
+      const hasData = rows.length > 0;
+
+      document.getElementById("btnShareWa").disabled = !hasData;
+      document.getElementById("btnDownload").disabled = !hasData;
+      document.getElementById("btnCopy").disabled = !hasData;
+
+      if (!hasData) {
+        frame.innerHTML = `<div class="empty-state">Enter quantity and rate above to generate your estimate.</div>`;
+        return;
+      }
+
+      frame.innerHTML = generateTableHTML(rows);
+    }
+
+    async function renderEstimateCanvas() {
+      const rows = buildEstimateRows();
+      if (!rows.length) return null;
+
+      const stage = document.getElementById("exportStage");
+      stage.innerHTML = generateTableHTML(rows);
+
+      const canvas = await html2canvas(stage, {
+        backgroundColor: "#ffffff",
+        scale: 3,
+        useCORS: true,
+        logging: false
+      });
+
+      stage.innerHTML = "";
+      return canvas;
+    }
+
+    async function shareToWhatsApp() {
+      try {
+        showToast("Preparing image...");
+        const canvas = await renderEstimateCanvas();
+        if (!canvas) return;
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        const file = new File([blob], "TMT-Estimate.png", { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Steel TMT Estimate"
+          });
+        } else {
+          // Desktop / unsupported browser fallback
+          downloadBlob(blob, "TMT-Estimate.png");
+          showToast("Image downloaded — attach it in WhatsApp");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          showToast("Could not share directly. Try Download.");
+        }
+      }
+    }
+
+    async function downloadImage() {
+      const canvas = await renderEstimateCanvas();
+      if (!canvas) return;
+      canvas.toBlob(blob => {
+        downloadBlob(blob, "TMT-Estimate.png");
+        showToast("Estimate PNG downloaded");
+      }, "image/png");
+    }
+
+    async function copyImage() {
+      try {
+        const canvas = await renderEstimateCanvas();
+        if (!canvas) return;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": blob })
+        ]);
+        showToast("Image copied to clipboard");
+      } catch (e) {
+        showToast("Copy not supported on this browser");
+      }
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function resetInputs() {
+      DEFAULT_REFS.forEach(r => {
+        inputsState[r.size] = { qty: "", unit: "Nos", rate: "" };
+      });
+      document.getElementById("wireQty").value = "";
+      document.getElementById("wireRate").value = "";
+      document.getElementById("wireUnit").value = "Kg";
+      renderSectionInputs();
+      updateEstimate();
+      showToast("All entries cleared");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Initialize
+    renderRefTable();
+    renderSectionInputs();
+    updateEstimate();
+  </script>
+</body>
+</html>
